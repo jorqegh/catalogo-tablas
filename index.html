@@ -19,32 +19,48 @@
 
     <script src="src/js/data.js"></script>
     <script>
-        let idiomaActual = localStorage.getItem('idioma') || 'es';
+        const urlParams = new URLSearchParams(window.location.search);
+        const claveUrl = urlParams.get('acceso');
 
-        function renderCatalogo() {
-            document.getElementById('main-title').innerText = idiomaActual === 'es' ? 'Mi Catálogo de Tablas' : 'My Surfboard Catalog';
-            const grid = document.getElementById('catalogo-grid');
-            grid.innerHTML = '';
-
-            surfboards.forEach(tabla => {
-                const info = tabla[idiomaActual];
-                grid.innerHTML += `
-                    <div class="card">
-                        <img src="${tabla.fotoMiniatura}" alt="${info.titulo}">
-                        <h3>${info.titulo}</h3>
-                        <a href="detalle.html?id=${tabla.id}" class="btn">${interfazUpt[idiomaActual].verDetalle}</a>
-                    </div>
-                `;
-            });
+        if (claveUrl === CLAVE_ACCESO) {
+            sessionStorage.setItem('accesoPermitido', CLAVE_ACCESO);
         }
 
-        function cambiarIdioma(lang) {
-            localStorage.setItem('idioma', lang);
-            idiomaActual = lang;
+        if (sessionStorage.getItem('accesoPermitido') !== CLAVE_ACCESO) {
+            document.body.innerHTML = `
+                <div style="text-align:center; margin-top:80px; font-family:sans-serif; padding:20px;">
+                    <h2>Catálogo privado / Private Catalog</h2>
+                    <p>Necesitas un enlace de acceso actualizado para ver estas tablas.</p>
+                </div>
+            `;
+        } else {
+            let idiomaActual = localStorage.getItem('idioma') || 'es';
+
+            function renderCatalogo() {
+                document.getElementById('main-title').innerText = idiomaActual === 'es' ? 'Mi Catálogo de Tablas' : 'My Surfboard Catalog';
+                const grid = document.getElementById('catalogo-grid');
+                grid.innerHTML = '';
+
+                surfboards.forEach(tabla => {
+                    const info = tabla[idiomaActual];
+                    grid.innerHTML += `
+                        <div class="card">
+                            <img src="${tabla.fotoMiniatura}" alt="${info.titulo}">
+                            <h3>${info.titulo}</h3>
+                            <a href="detalle.html?id=${tabla.id}" class="btn">${interfazUpt[idiomaActual].verDetalle}</a>
+                        </div>
+                    `;
+                });
+            }
+
+            window.cambiarIdioma = function(lang) {
+                localStorage.setItem('idioma', lang);
+                idiomaActual = lang;
+                renderCatalogo();
+            };
+
             renderCatalogo();
         }
-
-        renderCatalogo();
     </script>
 </body>
 </html>
