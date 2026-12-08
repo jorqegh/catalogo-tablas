@@ -29,32 +29,47 @@
 
     <script src="src/js/data.js"></script>
     <script>
-        let idiomaActual = localStorage.getItem('idioma') || 'es';
         const urlParams = new URLSearchParams(window.location.search);
-        const tablaId = urlParams.get('id');
-        const tabla = surfboards.find(t => t.id === tablaId);
+        const claveUrl = urlParams.get('acceso');
 
-        function renderDetalle() {
-            if (!tabla) {
-                document.body.innerHTML = '<div class="detalle-container"><h1>Producto no encontrado / Product not found</h1><a href="index.html" class="btn-back">← Volver</a></div>';
-                return;
-            }
-            const info = tabla[idiomaActual];
-            document.getElementById('btn-volver').innerText = interfazUpt[idiomaActual].volver;
-            document.getElementById('tabla-titulo').innerText = info.titulo;
-            document.getElementById('tabla-descripcion').innerText = info.descripcion;
-            document.getElementById('tabla-medidas').innerText = `${interfazUpt[idiomaActual].dimensiones} ${tabla.medidas}`;
-            document.getElementById('foto-frontal').src = tabla.fotoFrontal;
-            document.getElementById('foto-trasera').src = tabla.fotoTrasera;
+        if (claveUrl === CLAVE_ACCESO) {
+            sessionStorage.setItem('accesoPermitido', CLAVE_ACCESO);
         }
 
-        function cambiarIdioma(lang) {
-            localStorage.setItem('idioma', lang);
-            idiomaActual = lang;
+        if (sessionStorage.getItem('accesoPermitido') !== CLAVE_ACCESO) {
+            document.body.innerHTML = `
+                <div style="text-align:center; margin-top:80px; font-family:sans-serif; padding:20px;">
+                    <h2>Catálogo privado / Private Catalog</h2>
+                    <p>Necesitas un enlace de acceso actualizado para ver esta tabla.</p>
+                </div>
+            `;
+        } else {
+            let idiomaActual = localStorage.getItem('idioma') || 'es';
+            const tablaId = urlParams.get('id');
+            const tabla = surfboards.find(t => t.id === tablaId);
+
+            function renderDetalle() {
+                if (!tabla) {
+                    document.body.innerHTML = '<div class="detalle-container"><h1>Producto no encontrado / Product not found</h1><a href="index.html" class="btn-back">← Volver</a></div>';
+                    return;
+                }
+                const info = tabla[idiomaActual];
+                document.getElementById('btn-volver').innerText = interfazUpt[idiomaActual].volver;
+                document.getElementById('tabla-titulo').innerText = info.titulo;
+                document.getElementById('tabla-descripcion').innerText = info.descripcion;
+                document.getElementById('tabla-medidas').innerText = `${interfazUpt[idiomaActual].dimensiones} ${tabla.medidas}`;
+                document.getElementById('foto-frontal').src = tabla.fotoFrontal;
+                document.getElementById('foto-trasera').src = tabla.fotoTrasera;
+            }
+
+            window.cambiarIdioma = function(lang) {
+                localStorage.setItem('idioma', lang);
+                idiomaActual = lang;
+                renderDetalle();
+            };
+
             renderDetalle();
         }
-
-        renderDetalle();
     </script>
 </body>
 </html>
