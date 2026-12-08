@@ -1,5 +1,5 @@
 //Acceso con clave:
-const CLAVE_ACCESO = "comicB6859";
+const CLAVE_ACCESO = "surfA3459";
 // Datos de las tablas y traducción de la interfaz
 const surfboards = [
   {
